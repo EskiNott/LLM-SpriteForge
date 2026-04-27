@@ -1,0 +1,19 @@
+asset:
+  type: tile
+  name: stone_tile
+  size: 16
+  style: dark_dungeon_pixel
+  transparent: false
+  seed: 3002
+palette:
+  base: "#71757c"
+  outline: "#494d55"
+  highlight: "#9da1aa"
+  shadow: "#535862"
+layers:
+  - kind: stone
+export:
+  path: examples/generated/assets/tiles/stone_tile.png
+  scale: 2
+  manifest: true
+

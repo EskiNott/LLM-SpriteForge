@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+build/
+dist/
+
+# Generated example outputs
+examples/generated/
+examples/agent_outputs/*/manifests/
+examples/agent_outputs/*/previews/
+examples/agent_outputs/*/extraction_plan.json
+examples/agent_outputs/*/assets/**/*.json
+examples/agent_outputs/*/assets/extracted/fx/
+examples/agent_outputs/*/assets/extracted/ui/
+
+# Local editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

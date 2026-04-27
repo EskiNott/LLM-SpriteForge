@@ -1,0 +1,7 @@
+name: procedural-game-art
+description: Agent profile for SoloLLM SpriteForge recipe and extraction-plan workflows.
+rules:
+  - Visual understanding and decomposition are handled by the Agent.
+  - Local scripts only validate, render, check, and package.
+  - Prefer recipe-rendered assets when deterministic editable output is useful.
+

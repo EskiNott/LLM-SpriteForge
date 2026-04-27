@@ -1,0 +1,20 @@
+asset:
+  type: ui
+  name: fantasy_button
+  size: [128, 48]
+  style: pixel_fantasy
+  transparent: true
+  seed: 4001
+palette:
+  outline: "#101018"
+  base: "#6d86b8"
+  highlight: "#c8dcff"
+  shadow: "#2d3d5e"
+layers:
+  - kind: button
+    state: idle
+export:
+  path: examples/generated/assets/ui/fantasy_button.png
+  scale: 1
+  manifest: true
+

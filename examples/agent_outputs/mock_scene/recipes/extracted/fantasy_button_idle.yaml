@@ -1,0 +1,20 @@
+asset:
+  type: ui
+  name: fantasy_button
+  size: [128, 48]
+  style: pixel_fantasy
+  transparent: true
+  seed: 6101
+palette:
+  outline: "#101018"
+  base: "#765aa8"
+  highlight: "#d7c8ff"
+  shadow: "#33294f"
+layers:
+  - kind: button
+    state: idle
+export:
+  path: examples/agent_outputs/mock_scene/assets/extracted/ui/buttons/fantasy_button_idle.png
+  scale: 1
+  manifest: true
+

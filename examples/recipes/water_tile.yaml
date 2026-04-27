@@ -1,0 +1,18 @@
+asset:
+  type: tile
+  name: water_tile
+  size: 16
+  style: dark_forest_pixel
+  transparent: false
+  seed: 3003
+palette:
+  base: "#2e73b8"
+  highlight: "#68c5ff"
+  shadow: "#185082"
+layers:
+  - kind: water
+export:
+  path: examples/generated/assets/tiles/water_tile.png
+  scale: 2
+  manifest: true
+

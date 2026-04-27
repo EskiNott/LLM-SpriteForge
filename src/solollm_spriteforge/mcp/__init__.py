@@ -1,0 +1,2 @@
+"""Optional MCP server package."""
+

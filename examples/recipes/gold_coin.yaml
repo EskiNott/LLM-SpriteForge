@@ -1,0 +1,19 @@
+asset:
+  type: item_icon
+  name: gold_coin
+  size: 64
+  style: pixel_fantasy
+  transparent: true
+  seed: 2001
+palette:
+  outline: "#161018"
+  gold: "#f2c14e"
+  highlight: "#fff3a8"
+  shadow: "#9f6724"
+layers:
+  - kind: coin
+export:
+  path: examples/generated/assets/items/gold_coin.png
+  scale: 1
+  manifest: true
+

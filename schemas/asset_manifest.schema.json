@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoloLLM SpriteForge Asset Manifest",
+  "type": "object",
+  "required": ["schema_version", "name", "type", "image", "width", "height", "frames", "seed"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "name": {"type": "string"},
+    "type": {"type": "string"},
+    "image": {"type": "string"},
+    "width": {"type": "integer"},
+    "height": {"type": "integer"},
+    "frame_width": {"type": "integer"},
+    "frame_height": {"type": "integer"},
+    "frames": {"type": "integer"},
+    "fps": {"type": "integer"},
+    "loop": {"type": "boolean"},
+    "seed": {"type": "integer"},
+    "recipe": {"type": "string"}
+  }
+}
+

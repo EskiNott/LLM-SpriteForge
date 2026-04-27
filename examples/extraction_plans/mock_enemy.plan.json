@@ -1,0 +1,57 @@
+{
+  "version": "0.1",
+  "image_type": "enemy_sheet",
+  "source_images": [
+    {
+      "id": "source_enemy",
+      "path": "uploads/mock_enemy.png",
+      "role": "reference"
+    }
+  ],
+  "notes": [
+    "The enemy cutout is agent-provided; the fire loop is rendered from a recipe."
+  ],
+  "elements": [
+    {
+      "id": "enemy_001",
+      "category": "enemy",
+      "name": "bat_enemy",
+      "requirements": [
+        "remove_background",
+        "center_subject"
+      ],
+      "outputs": [
+        {
+          "kind": "agent_provided_asset",
+          "path": "examples/agent_outputs/mock_enemy/assets/extracted/enemies/bat_enemy.png",
+          "format": "png",
+          "transparent": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "fx_001",
+      "category": "fx",
+      "name": "enemy_fire_loop",
+      "requirements": [
+        "make_loopable"
+      ],
+      "outputs": [
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_enemy/recipes/extracted/enemy_fire_loop.yaml",
+          "path": "examples/agent_outputs/mock_enemy/assets/extracted/fx/enemy_fire_loop.png",
+          "state": "loop",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "bundle_outputs": {
+    "extraction_report": "examples/agent_outputs/mock_enemy/manifests/extraction_report.json",
+    "asset_bundle_manifest": "examples/agent_outputs/mock_enemy/manifests/asset_bundle_manifest.json",
+    "preview_sheet": "examples/agent_outputs/mock_enemy/previews/extracted_contact_sheet.png"
+  }
+}
+

@@ -1,0 +1,25 @@
+asset:
+  type: item_icon
+  name: red_potion
+  size: 64
+  style: pixel_fantasy
+  transparent: true
+  seed: 1234
+palette:
+  outline: "#101018"
+  glass: "#9ee8ff"
+  liquid: "#d84cff"
+  highlight: "#ffffff"
+  shadow: "#61204a"
+  cork: "#b47a45"
+layers:
+  - kind: bottle
+    shape: round
+  - kind: liquid
+    fill_ratio: 0.65
+  - kind: highlights
+export:
+  path: examples/generated/assets/items/red_potion.png
+  scale: 1
+  manifest: true
+

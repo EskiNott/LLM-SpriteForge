@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoloLLM SpriteForge Extraction Plan",
+  "type": "object",
+  "required": ["version", "image_type", "elements"],
+  "properties": {
+    "version": {"type": "string"},
+    "image_type": {"type": "string"},
+    "source_images": {"type": "array"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "name", "outputs"],
+        "properties": {
+          "id": {"type": "string"},
+          "category": {"type": "string"},
+          "name": {"type": "string"},
+          "requirements": {"type": "array", "items": {"type": "string"}},
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {"enum": ["recipe_rendered_asset", "agent_provided_asset", "external_reference"]},
+                "path": {"type": "string"},
+                "recipe": {"type": "string"},
+                "required": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "bundle_outputs": {"type": "object"}
+  }
+}
+

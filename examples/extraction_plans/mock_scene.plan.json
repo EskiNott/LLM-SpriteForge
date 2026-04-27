@@ -1,0 +1,72 @@
+{
+  "version": "0.1",
+  "image_type": "mixed_scene",
+  "source_images": [
+    {
+      "id": "source_001",
+      "path": "uploads/mock_scene.png",
+      "role": "reference"
+    }
+  ],
+  "notes": [
+    "Visual analysis and decomposition decisions were made by the Agent."
+  ],
+  "elements": [
+    {
+      "id": "bg_001",
+      "category": "background",
+      "name": "scene_bg_clean",
+      "source_reference": {
+        "image_id": "source_001",
+        "bbox": [0, 0, 1280, 720],
+        "bbox_is_advisory": true
+      },
+      "requirements": [
+        "remove_ui",
+        "remove_characters",
+        "remove_props",
+        "neutral_lighting"
+      ],
+      "outputs": [
+        {
+          "kind": "agent_provided_asset",
+          "path": "examples/agent_outputs/mock_scene/assets/extracted/backgrounds/scene_bg_clean.png",
+          "format": "png",
+          "transparent": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "button_001",
+      "category": "ui_button",
+      "name": "fantasy_button",
+      "requirements": [
+        "remove_text",
+        "generate_pressed_state"
+      ],
+      "outputs": [
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_scene/recipes/extracted/fantasy_button_idle.yaml",
+          "path": "examples/agent_outputs/mock_scene/assets/extracted/ui/buttons/fantasy_button_idle.png",
+          "state": "idle",
+          "required": true
+        },
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_scene/recipes/extracted/fantasy_button_pressed.yaml",
+          "path": "examples/agent_outputs/mock_scene/assets/extracted/ui/buttons/fantasy_button_pressed.png",
+          "state": "pressed",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "bundle_outputs": {
+    "extraction_report": "examples/agent_outputs/mock_scene/manifests/extraction_report.json",
+    "asset_bundle_manifest": "examples/agent_outputs/mock_scene/manifests/asset_bundle_manifest.json",
+    "preview_sheet": "examples/agent_outputs/mock_scene/previews/extracted_contact_sheet.png"
+  }
+}
+

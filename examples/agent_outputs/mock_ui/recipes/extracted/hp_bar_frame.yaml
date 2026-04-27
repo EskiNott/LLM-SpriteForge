@@ -1,0 +1,20 @@
+asset:
+  type: ui
+  name: hp_bar_frame
+  size: [160, 24]
+  style: pixel_fantasy
+  transparent: true
+  seed: 6201
+palette:
+  outline: "#101018"
+  empty: "#2a2430"
+  fill: "#d94b4b"
+  highlight: "#ffffff"
+layers:
+  - kind: health_bar
+    part: frame
+export:
+  path: examples/agent_outputs/mock_ui/assets/extracted/ui/bars/hp_bar_frame.png
+  scale: 1
+  manifest: true
+

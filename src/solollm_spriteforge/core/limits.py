@@ -1,0 +1,8 @@
+MAX_WIDTH = 2048
+MAX_HEIGHT = 2048
+MAX_FRAMES = 128
+MAX_BATCH_FILES = 200
+ALLOWED_OUTPUT_EXTENSIONS = {".png", ".json", ".yaml", ".yml"}
+ALLOWED_RECIPE_EXTENSIONS = {".yaml", ".yml", ".json"}
+MIN_SIZE = 1
+

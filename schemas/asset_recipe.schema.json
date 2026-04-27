@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoloLLM SpriteForge Asset Recipe",
+  "type": "object",
+  "required": ["asset", "layers", "export"],
+  "properties": {
+    "asset": {
+      "type": "object",
+      "required": ["type", "name", "size", "seed"],
+      "properties": {
+        "type": {"enum": ["item_icon", "tile", "ui", "fx", "character", "texture"]},
+        "name": {"type": "string"},
+        "size": {
+          "oneOf": [
+            {"type": "integer"},
+            {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
+          ]
+        },
+        "style": {"type": "string"},
+        "transparent": {"type": "boolean"},
+        "seed": {"type": "integer"}
+      }
+    },
+    "palette": {"type": "object", "additionalProperties": {"type": "string"}},
+    "layers": {"type": "array", "items": {"type": "object"}},
+    "animation": {"type": "object"},
+    "export": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string"},
+        "scale": {"type": "integer"},
+        "format": {"const": "png"},
+        "manifest": {"type": "boolean"}
+      }
+    }
+  }
+}
+

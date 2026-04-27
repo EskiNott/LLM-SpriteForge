@@ -1,0 +1,19 @@
+asset:
+  type: item_icon
+  name: emerald_gem
+  size: 64
+  style: pixel_fantasy
+  transparent: true
+  seed: 2002
+palette:
+  outline: "#101018"
+  gem: "#22c98f"
+  highlight: "#d6fff2"
+  shadow: "#0b6f60"
+layers:
+  - kind: gem
+export:
+  path: examples/generated/assets/items/emerald_gem.png
+  scale: 1
+  manifest: true
+

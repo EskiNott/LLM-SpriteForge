@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoloLLM SpriteForge Asset Bundle Manifest",
+  "type": "object",
+  "required": ["schema_version", "bundle_name", "assets", "previews", "warnings"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "bundle_name": {"type": "string"},
+    "source_plan": {"type": ["string", "null"]},
+    "assets": {"type": "array"},
+    "previews": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}
+

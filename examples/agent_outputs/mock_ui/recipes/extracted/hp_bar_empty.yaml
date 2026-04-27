@@ -1,0 +1,20 @@
+asset:
+  type: ui
+  name: hp_bar_empty
+  size: [160, 24]
+  style: pixel_fantasy
+  transparent: true
+  seed: 6202
+palette:
+  outline: "#101018"
+  empty: "#2a2430"
+  fill: "#d94b4b"
+  highlight: "#ffffff"
+layers:
+  - kind: health_bar
+    part: empty
+export:
+  path: examples/agent_outputs/mock_ui/assets/extracted/ui/bars/hp_bar_empty.png
+  scale: 1
+  manifest: true
+

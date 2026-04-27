@@ -1,0 +1,23 @@
+asset:
+  type: fx
+  name: fire_fx
+  size: 64
+  style: pixel_fantasy
+  transparent: true
+  seed: 5001
+palette:
+  outline: "#3a1010"
+  base: "#e84b2a"
+  orange: "#ff9a32"
+  highlight: "#ffe66d"
+layers:
+  - kind: fire
+animation:
+  frames: 8
+  fps: 12
+  loop: true
+export:
+  path: examples/generated/assets/fx/fire_fx.png
+  scale: 1
+  manifest: true
+

@@ -1,0 +1,19 @@
+asset:
+  type: item_icon
+  name: iron_key
+  size: 64
+  style: pixel_fantasy
+  transparent: true
+  seed: 2003
+palette:
+  outline: "#101018"
+  metal: "#c9d1dc"
+  highlight: "#ffffff"
+  shadow: "#606b78"
+layers:
+  - kind: key
+export:
+  path: examples/generated/assets/items/iron_key.png
+  scale: 1
+  manifest: true
+

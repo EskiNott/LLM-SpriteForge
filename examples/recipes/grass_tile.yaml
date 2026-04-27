@@ -1,0 +1,18 @@
+asset:
+  type: tile
+  name: grass_tile
+  size: 16
+  style: dark_forest_pixel
+  transparent: false
+  seed: 3001
+palette:
+  base: "#3b7f3a"
+  detail: "#5fae55"
+  shadow: "#24452b"
+layers:
+  - kind: grass
+export:
+  path: examples/generated/assets/tiles/grass_tile.png
+  scale: 2
+  manifest: true
+

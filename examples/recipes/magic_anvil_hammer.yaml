@@ -1,0 +1,27 @@
+asset:
+  type: item_icon
+  name: magic_anvil_hammer
+  size: 512
+  style: pixel_fantasy
+  transparent: true
+  seed: 7401
+palette:
+  outline: "#101018"
+  metal: "#7f8a96"
+  metal_mid: "#a5b4c0"
+  metal_light: "#d4edf7"
+  metal_shadow: "#3d4654"
+  handle: "#6f432b"
+  handle_light: "#b77946"
+  magic: "#63dcff"
+  magic_core: "#d7f7ff"
+  rune: "#9b7cff"
+layers:
+  - kind: anvil_hammer
+  - kind: magic_runes
+  - kind: hammer
+export:
+  path: examples/generated/assets/items/magic_anvil_hammer.png
+  scale: 1
+  manifest: true
+

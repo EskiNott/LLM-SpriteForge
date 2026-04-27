@@ -1,0 +1,54 @@
+{
+  "version": "0.1",
+  "image_type": "ui_screen",
+  "source_images": [
+    {
+      "id": "source_ui",
+      "path": "uploads/mock_ui.png",
+      "role": "reference"
+    }
+  ],
+  "notes": [
+    "Bars are split into frame, empty, and fill by the Agent plan."
+  ],
+  "elements": [
+    {
+      "id": "bar_001",
+      "category": "ui_bar",
+      "name": "hp_bar",
+      "requirements": [
+        "remove_text",
+        "generate_bar_layers"
+      ],
+      "outputs": [
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_ui/recipes/extracted/hp_bar_frame.yaml",
+          "path": "examples/agent_outputs/mock_ui/assets/extracted/ui/bars/hp_bar_frame.png",
+          "state": "frame",
+          "required": true
+        },
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_ui/recipes/extracted/hp_bar_empty.yaml",
+          "path": "examples/agent_outputs/mock_ui/assets/extracted/ui/bars/hp_bar_empty.png",
+          "state": "empty",
+          "required": true
+        },
+        {
+          "kind": "recipe_rendered_asset",
+          "recipe": "examples/agent_outputs/mock_ui/recipes/extracted/hp_bar_fill.yaml",
+          "path": "examples/agent_outputs/mock_ui/assets/extracted/ui/bars/hp_bar_fill.png",
+          "state": "fill",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "bundle_outputs": {
+    "extraction_report": "examples/agent_outputs/mock_ui/manifests/extraction_report.json",
+    "asset_bundle_manifest": "examples/agent_outputs/mock_ui/manifests/asset_bundle_manifest.json",
+    "preview_sheet": "examples/agent_outputs/mock_ui/previews/extracted_contact_sheet.png"
+  }
+}
+

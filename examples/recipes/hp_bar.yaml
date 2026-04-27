@@ -1,0 +1,20 @@
+asset:
+  type: ui
+  name: hp_bar
+  size: [160, 24]
+  style: pixel_fantasy
+  transparent: true
+  seed: 4002
+palette:
+  outline: "#101018"
+  empty: "#2a2430"
+  fill: "#d94b4b"
+  highlight: "#ffffff"
+layers:
+  - kind: health_bar
+    part: full
+export:
+  path: examples/generated/assets/ui/hp_bar.png
+  scale: 1
+  manifest: true
+
