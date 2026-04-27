@@ -1,106 +1,141 @@
-# SoloLLM SpriteForge
+# LLM SpriteForge
 
 [中文说明](README_zh.md)
 
 > **AI-generated project notice**
 >
-> This project was generated entirely by AI, including the initial codebase, examples, tests, documentation, and this README. Please review, test, and adapt it before using it in production.
+> This project was generated entirely by AI, including the initial codebase, examples, tests, documentation, and README files. Review and test it before production use.
 
-SoloLLM SpriteForge is a tiny local toolchain for the simplest LLM art workflow:
+LLM SpriteForge is a local PNG game asset toolchain for AI Agents.
+
+The intended user experience is simple:
 
 ```text
-User says "draw me a ..." -> Agent writes a recipe -> SpriteForge renders PNG + manifest.
+User: "Please draw me a 2D pixel-art magic anvil with a hammer on top."
+Agent: writes a SpriteForge recipe, renders it locally, returns PNG + manifest.
 ```
 
-The user should not need to know what a recipe is. In the intended workflow, the Agent hides that part: it turns the user's natural-language request into a structured recipe, calls SpriteForge, then returns the generated PNG. SpriteForge does the boring deterministic work: validate paths and schemas, render recipe-based PNGs, check Agent-provided PNGs, write manifests, and build preview sheets.
-
-It is **not** an automatic image segmentation or image understanding library. SpriteForge does not look at an uploaded image and figure out what to cut out. That is the LLM/Agent's job.
+The user asks in natural language. The Agent handles the recipe. SpriteForge validates and renders the deterministic output.
 
 ## Example Outputs
 
-These PNGs are rendered from the example recipes in this repository.
+These examples were rendered from recipes in this repository.
 
-| Item icon | Potion | Tile | UI | FX spritesheet |
+| Magic anvil | Potion | Grass tile | UI button | Fire FX |
 |---|---|---|---|---|
 | <img src="docs/assets/readme/magic_anvil_hammer.png" width="128" alt="Magic anvil and hammer"> | <img src="docs/assets/readme/red_potion.png" width="96" alt="Red potion"> | <img src="docs/assets/readme/grass_tile.png" width="96" alt="Grass tile"> | <img src="docs/assets/readme/fantasy_button.png" width="160" alt="Fantasy button"> | <img src="docs/assets/readme/fire_fx.png" width="240" alt="Fire FX spritesheet"> |
 
-## Quickest Use
+## What This Project Does
 
-In an Agent editor with SpriteForge connected, the user-facing workflow should be this simple:
+- Lets an Agent turn natural-language art requests into editable YAML/JSON recipes.
+- Renders recipe-based PNG assets locally with deterministic seeds.
+- Generates manifests and preview sheets for game workflows.
+- Validates paths, schemas, asset kinds, and Agent-authored extraction plans.
+- Packages recipe-rendered assets and Agent-provided PNGs into asset bundles.
 
-```text
-Please draw me a 2D pixel-art magic anvil with a hammer on top.
-```
+SpriteForge is not an AI image model. It does not call cloud APIs, segment screenshots, OCR text, remove backgrounds, or understand uploaded images. Those decisions belong to the Agent.
 
-The Agent should then:
+## Fastest Way To Use It
 
-```text
-1. Write a SpriteForge recipe.
-2. Validate it.
-3. Render it with SpriteForge.
-4. Return the PNG and manifest.
-```
-
-If you are using the project manually without an Agent integration, run the same final render step yourself:
+Install:
 
 ```bash
 pip install -e .[dev,mcp]
+```
+
+Render an example:
+
+```bash
 spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-## What It Is For
+Output:
 
-- Let users request game art in natural language.
-- Let an LLM/Agent turn those requests into editable YAML/JSON recipes behind the scenes.
-- Render those recipes into reproducible 2D PNG game assets.
-- Let an Agent inspect uploaded screenshots or references and write extraction plans.
-- Package recipe-rendered assets and Agent-provided PNGs into game-ready bundles.
-- Produce manifests and preview sheets for review or game-engine import.
-
-## What It Does Not Do
-
-- It does not understand images by itself.
-- It does not segment screenshots automatically.
-- It does not remove text, backgrounds, shadows, or baked lighting.
-- It does not call cloud image models or LLM APIs.
-- It does not replace an art director or visual Agent.
-
-## Install
-
-```bash
-pip install -e .[dev,mcp]
+```text
+examples/generated/assets/items/magic_anvil_hammer.png
+examples/generated/assets/items/magic_anvil_hammer.json
 ```
 
-If `spriteforge` is not on your PATH on Windows, use the full script path or add your Python `Scripts` directory to PATH.
+In the real Agent workflow, the user does not write this recipe manually. The Agent creates it, runs SpriteForge, and returns the result.
 
-## Usage 1: Agent Natural Language -> PNG
+## Use With An Agent Editor
 
-This is the main intended use. The user says:
+Connect SpriteForge as an MCP server:
+
+```json
+{
+  "mcpServers": {
+    "spriteforge": {
+      "command": "python",
+      "args": ["-m", "solollm_spriteforge.mcp.server"],
+      "cwd": "F:\\Desktop\\SoloLLM SpriteForge"
+    }
+  }
+}
+```
+
+Available MCP tools:
+
+- `validate_recipe`
+- `render_asset`
+- `create_recipe_template`
+- `validate_extraction_plan`
+- `render_extraction_plan`
+- `package_asset_bundle`
+
+Suggested Agent instruction:
+
+```text
+When the user asks for a game asset, create a SpriteForge recipe behind the scenes,
+validate it, render it, and return the PNG. Do not ask the user to write recipes.
+For uploaded images, inspect the image yourself, write an extraction plan, then use
+SpriteForge only for validation, recipe rendering, PNG checks, and bundle packaging.
+```
+
+## Common Workflows
+
+### 1. Natural language to PNG
+
+User prompt:
 
 ```text
 Please draw me a 64x64 pixel-art red potion icon.
 ```
 
-The Agent uses SpriteForge internally. If you need to run the generated recipe by hand, use:
+Agent action:
 
-```bash
-spriteforge validate examples/recipes/magic_anvil_hammer.yaml
-spriteforge render examples/recipes/magic_anvil_hammer.yaml
+```text
+create recipe -> validate_recipe -> render_asset -> return PNG
 ```
 
-Render all example recipes:
+Manual equivalent:
+
+```bash
+spriteforge validate examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/red_potion.yaml
+```
+
+### 2. Batch render recipes
 
 ```bash
 spriteforge batch examples/recipes/
 ```
 
-For uploaded images, the user can say:
+### 3. Uploaded image to asset bundle
+
+User prompt:
 
 ```text
 Please turn this game screenshot into reusable UI buttons, bars, icons, and a preview bundle.
 ```
 
-The Agent visually inspects the image and writes an extraction plan. SpriteForge then handles the deterministic part:
+Agent action:
+
+```text
+inspect image -> write extraction_plan.json -> render-plan -> package-bundle
+```
+
+Manual equivalent:
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -108,7 +143,7 @@ spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge package-bundle examples/agent_outputs/mock_scene/
 ```
 
-## Usage 2: Python API
+## Python API
 
 ```python
 from solollm_spriteforge import render_recipe
@@ -123,79 +158,6 @@ run = render_plan("examples/extraction_plans/mock_scene.plan.json")
 bundle = package_bundle("examples/agent_outputs/mock_scene/")
 ```
 
-## Usage 3: MCP for Agent Editors
-
-SpriteForge includes an optional MCP server so Agent editors can call it as a tool provider.
-
-Example MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "spriteforge": {
-      "command": "python",
-      "args": ["-m", "solollm_spriteforge.mcp.server"],
-      "cwd": "F:\\Desktop\\SoloLLM SpriteForge"
-    }
-  }
-}
-```
-
-Exposed MCP tools:
-
-- `validate_recipe`
-- `render_asset`
-- `create_recipe_template`
-- `validate_extraction_plan`
-- `render_extraction_plan`
-- `package_asset_bundle`
-
-Recommended Agent rule:
-
-```text
-Use SpriteForge for deterministic local PNG game asset workflows.
-For normal users, accept natural-language requests like "draw me a ...".
-Behind the scenes, create an asset recipe, validate it, then render it.
-For uploaded images, perform visual reasoning yourself, write an extraction plan,
-validate it, render recipe-based assets, check Agent-provided PNGs, and package the bundle.
-Do not ask SpriteForge to segment images, OCR text, remove backgrounds, or analyze pixels.
-```
-
-## Usage 4: ChatGPT/Codex Skill Draft
-
-The draft skill lives in:
-
-```text
-skills/procedural-game-art/
-```
-
-Use it as a workflow guide for Agents that need to generate recipes, validate plans, render assets, and package bundles.
-
-## Recipe Example
-
-```yaml
-asset:
-  type: item_icon
-  name: magic_anvil_hammer
-  size: 512
-  style: pixel_fantasy
-  transparent: true
-  seed: 7401
-palette:
-  outline: "#101018"
-  metal: "#7f8a96"
-  magic: "#63dcff"
-  rune: "#9b7cff"
-layers:
-  - kind: anvil_hammer
-  - kind: magic_runes
-  - kind: hammer
-export:
-  path: examples/generated/assets/items/magic_anvil_hammer.png
-  scale: 1
-  manifest: true
-```
-
 ## Supported Asset Families
 
 - `item_icon`: potion, coin, gem, key, scroll, sword, shield, pickup icon, magic anvil + hammer
@@ -204,14 +166,26 @@ export:
 - `fx`: fire, explosion, magic circle, sparkle, slash, impact ring
 - lightweight `character` and `texture` renderers
 
-## Acceptance Commands
+## Project Layout
+
+```text
+src/solollm_spriteforge/   Python package
+examples/recipes/          Example asset recipes
+examples/extraction_plans/ Example Agent extraction plans
+docs/                      Documentation
+skills/procedural-game-art ChatGPT/Codex skill draft
+tests/                     Pytest suite
+```
+
+## Development
 
 ```bash
 pip install -e .[dev,mcp]
 pytest
-spriteforge --help
-spriteforge batch examples/recipes/
-spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
-spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
-spriteforge package-bundle examples/agent_outputs/mock_scene/
+python -m ruff check src tests
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
