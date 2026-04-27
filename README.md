@@ -16,6 +16,14 @@ The LLM does the creative and semantic work. It decides what the asset should be
 
 It is **not** an automatic image segmentation or image understanding library. SpriteForge does not look at an uploaded image and figure out what to cut out. That is the LLM/Agent's job.
 
+## Example Outputs
+
+These PNGs are rendered from the example recipes in this repository.
+
+| Item icon | Potion | Tile | UI | FX spritesheet |
+|---|---|---|---|---|
+| <img src="docs/assets/readme/magic_anvil_hammer.png" width="128" alt="Magic anvil and hammer"> | <img src="docs/assets/readme/red_potion.png" width="96" alt="Red potion"> | <img src="docs/assets/readme/grass_tile.png" width="96" alt="Grass tile"> | <img src="docs/assets/readme/fantasy_button.png" width="160" alt="Fantasy button"> | <img src="docs/assets/readme/fire_fx.png" width="240" alt="Fire FX spritesheet"> |
+
 ## Quickest Use
 
 1. Ask an LLM to create a SpriteForge recipe.

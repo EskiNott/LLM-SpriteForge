@@ -16,6 +16,14 @@ LLM 负责创意和语义判断：决定要画什么、写结构化 recipe，或
 
 它 **不是** 自动图片拆分库，也 **不是** 自动看图工具。SpriteForge 不会自己看上传图片并判断要切什么；这是 LLM/Agent 的工作。
 
+## 成品示例
+
+下面这些 PNG 都是由本仓库里的示例 recipe 渲染出来的。
+
+| 物品图标 | 药水 | Tile | UI | FX spritesheet |
+|---|---|---|---|---|
+| <img src="docs/assets/readme/magic_anvil_hammer.png" width="128" alt="魔法铁砧和锤子"> | <img src="docs/assets/readme/red_potion.png" width="96" alt="红色药水"> | <img src="docs/assets/readme/grass_tile.png" width="96" alt="草地 tile"> | <img src="docs/assets/readme/fantasy_button.png" width="160" alt="幻想按钮"> | <img src="docs/assets/readme/fire_fx.png" width="240" alt="火焰 FX spritesheet"> |
+
 ## 最简单粗暴的用法
 
 1. 让 LLM 生成一个 SpriteForge recipe。
