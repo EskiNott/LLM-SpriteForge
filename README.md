@@ -35,76 +35,109 @@ These examples were rendered from recipes in this repository.
 
 SpriteForge is not an AI image model. It does not call cloud APIs, segment screenshots, OCR text, remove backgrounds, or understand uploaded images. Those decisions belong to the Agent.
 
-## Getting Started
+## Getting Started: Generate Your First Image With An Agent
 
-### 1. Clone the repository
+This section is written for the actual user flow: you ask an Agent to draw something, and the Agent uses SpriteForge in the background.
+
+### 1. Prepare the local tool
 
 ```bash
 git clone https://github.com/EskiNott/LLM-SpriteForge.git
 cd LLM-SpriteForge
-```
-
-### 2. Install the package
-
-Use Python 3.11 or newer.
-
-```bash
 pip install -e .[dev,mcp]
 ```
 
-If your shell has trouble with extras, quote the package spec:
+Use Python 3.11 or newer.
+
+If your shell has trouble with extras, quote the package spec instead:
 
 ```bash
 pip install -e ".[dev,mcp]"
 ```
 
-### 3. Check that the CLI works
+### 2. Add SpriteForge to your Agent editor
 
-```bash
-spriteforge --help
+Add this MCP server configuration to your Agent editor:
+
+```json
+{
+  "mcpServers": {
+    "spriteforge": {
+      "command": "python",
+      "args": ["-m", "solollm_spriteforge.mcp.server"],
+      "cwd": "PATH_TO_YOUR/LLM-SpriteForge"
+    }
+  }
+}
 ```
 
-On Windows, if `spriteforge` is not on PATH, use your Python `Scripts` directory or run through the installed script path.
+Replace `PATH_TO_YOUR/LLM-SpriteForge` with your local project path.
 
-### 4. Render the first PNG
+Example on Windows:
 
-This renders the example magic anvil recipe:
-
-```bash
-spriteforge render examples/recipes/magic_anvil_hammer.yaml
+```json
+{
+  "mcpServers": {
+    "spriteforge": {
+      "command": "python",
+      "args": ["-m", "solollm_spriteforge.mcp.server"],
+      "cwd": "F:\\Desktop\\LLM-SpriteForge"
+    }
+  }
+}
 ```
 
-You should get:
+Restart your Agent editor after changing the MCP configuration.
+
+### 3. Ask the Agent to draw something
+
+Use a normal natural-language request:
+
+```text
+Please draw me a 64x64 pixel-art red potion icon.
+```
+
+Or:
+
+```text
+Please draw me a 2D pixel-art magic anvil with a hammer on top.
+```
+
+You should not need to ask for YAML, recipes, manifests, or CLI commands. The Agent should handle that.
+
+### 4. Get the generated files
+
+The Agent should return the generated PNG to you. By default, rendered files are written under:
+
+```text
+examples/generated/assets/
+```
+
+For example:
 
 ```text
 examples/generated/assets/items/magic_anvil_hammer.png
 examples/generated/assets/items/magic_anvil_hammer.json
 ```
 
-### 5. The intended Agent workflow
+The `.png` is the image asset. The `.json` is the asset manifest.
 
-In normal use, the user does not write YAML manually. The user says:
+### 5. For uploaded screenshots
 
-```text
-Please draw me a 64x64 pixel-art red potion icon.
-```
-
-The Agent should:
+You can also ask the Agent to plan reusable assets from an uploaded game screenshot:
 
 ```text
-1. Create a SpriteForge recipe.
-2. Validate it with validate_recipe.
-3. Render it with render_asset.
-4. Return the PNG and manifest to the user.
+Please turn this game screenshot into reusable UI buttons, health bars, icons, and a preview bundle.
 ```
 
-### 6. Manual fallback
+The Agent must inspect the image and decide what to extract. SpriteForge only validates, renders, checks PNG files, and packages the final bundle.
 
-If you are not using an Agent editor yet, edit or create a recipe in `examples/recipes/`, then run:
+### 6. If you are not using an Agent editor
+
+You can still test the renderer manually:
 
 ```bash
-spriteforge validate examples/recipes/red_potion.yaml
-spriteforge render examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
 ## Use With An Agent Editor

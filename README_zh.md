@@ -35,76 +35,109 @@ Agent：在幕后写 SpriteForge recipe，本地渲染，然后返回 PNG + mani
 
 SpriteForge 不是 AI 图像模型。它不调用云端 API，不自动拆分截图，不 OCR，不去背景，也不会自己理解上传图片。这些判断都由 Agent 负责。
 
-## Getting Started / 快速上手
+## Getting Started / 用 Agent 生成第一张图
 
-### 1. 克隆仓库
+这一节只描述真实用户流程：你对 Agent 说要画什么，Agent 在幕后使用 SpriteForge。
+
+### 1. 准备本地工具
 
 ```bash
 git clone https://github.com/EskiNott/LLM-SpriteForge.git
 cd LLM-SpriteForge
-```
-
-### 2. 安装包
-
-需要 Python 3.11 或更新版本。
-
-```bash
 pip install -e .[dev,mcp]
 ```
 
-如果你的 shell 对 extras 解析有问题，可以加引号：
+需要 Python 3.11 或更新版本。
+
+如果你的 shell 对 extras 解析有问题，可以改用带引号的写法：
 
 ```bash
 pip install -e ".[dev,mcp]"
 ```
 
-### 3. 确认 CLI 可用
+### 2. 把 SpriteForge 加进你的 Agent 编辑器
 
-```bash
-spriteforge --help
+把下面的 MCP server 配置加入你的 Agent 编辑器：
+
+```json
+{
+  "mcpServers": {
+    "spriteforge": {
+      "command": "python",
+      "args": ["-m", "solollm_spriteforge.mcp.server"],
+      "cwd": "PATH_TO_YOUR/LLM-SpriteForge"
+    }
+  }
+}
 ```
 
-如果 Windows 上找不到 `spriteforge`，请把 Python 的 `Scripts` 目录加入 PATH，或使用完整脚本路径。
+把 `PATH_TO_YOUR/LLM-SpriteForge` 替换成你的本地项目路径。
 
-### 4. 渲染第一张 PNG
+Windows 示例：
 
-下面命令会渲染示例魔法铁砧 recipe：
-
-```bash
-spriteforge render examples/recipes/magic_anvil_hammer.yaml
+```json
+{
+  "mcpServers": {
+    "spriteforge": {
+      "command": "python",
+      "args": ["-m", "solollm_spriteforge.mcp.server"],
+      "cwd": "F:\\Desktop\\LLM-SpriteForge"
+    }
+  }
+}
 ```
 
-你应该得到：
+修改 MCP 配置后，重启你的 Agent 编辑器。
+
+### 3. 直接让 Agent 画图
+
+使用普通自然语言即可：
+
+```text
+请帮我画一个 64x64 像素风红色药水图标。
+```
+
+或者：
+
+```text
+请帮我画一个 2D 像素风魔法铁砧，铁砧上放一把锤子。
+```
+
+你不需要要求它输出 YAML、recipe、manifest 或命令行。Agent 应该自己处理这些。
+
+### 4. 拿到生成文件
+
+Agent 应该直接把生成的 PNG 返回给你。默认情况下，渲染文件会写入：
+
+```text
+examples/generated/assets/
+```
+
+例如：
 
 ```text
 examples/generated/assets/items/magic_anvil_hammer.png
 examples/generated/assets/items/magic_anvil_hammer.json
 ```
 
-### 5. 真正推荐的 Agent 流程
+`.png` 是图片素材，`.json` 是素材 manifest。
 
-正常使用时，用户不需要手写 YAML。用户只需要说：
+### 5. 如果是上传截图
 
-```text
-请帮我画一个 64x64 像素风红色药水图标。
-```
-
-Agent 应该自动：
+你也可以让 Agent 从上传的游戏截图里规划可复用素材：
 
 ```text
-1. 创建 SpriteForge recipe。
-2. 用 validate_recipe 校验。
-3. 用 render_asset 渲染。
-4. 把 PNG 和 manifest 返回给用户。
+请把这张游戏截图整理成可复用的 UI 按钮、血条、图标，并生成预览 bundle。
 ```
 
-### 6. 手动 fallback
+Agent 必须自己看图并判断要拆什么。SpriteForge 只负责校验、渲染、检查 PNG 文件和打包。
 
-如果你还没有接入 Agent 编辑器，可以先在 `examples/recipes/` 里编辑或新建 recipe，然后运行：
+### 6. 如果暂时没有 Agent 编辑器
+
+你仍然可以手动测试渲染器：
 
 ```bash
-spriteforge validate examples/recipes/red_potion.yaml
-spriteforge render examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
 ## 接入 Agent 编辑器
