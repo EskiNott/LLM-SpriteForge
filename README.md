@@ -6,20 +6,48 @@
 >
 > This project was generated entirely by AI, including the initial codebase, examples, tests, documentation, and this README. Please review, test, and adapt it before using it in production.
 
-SoloLLM SpriteForge is a lightweight, local-first PNG game asset toolkit for indie developers and AI Agents.
+SoloLLM SpriteForge is a tiny local toolchain for the simplest LLM art workflow:
 
-It is **recipe-first** and **Agent-guided**: an Agent describes assets with structured recipes or extraction plans, and the local Python toolchain validates, renders, checks, previews, and packages the results.
+```text
+Ask an LLM to write an asset recipe -> run SpriteForge -> get PNG + manifest.
+```
 
-It is **not** an automatic image segmentation or image understanding library. Uploaded-image reasoning, element selection, text removal decisions, background cleanup decisions, and asset decomposition plans belong to the Agent. SpriteForge only handles deterministic engineering work.
+The LLM does the creative and semantic work. It decides what the asset should be, writes a structured recipe, or writes an extraction plan for uploaded images. SpriteForge does the boring deterministic work: validate paths and schemas, render recipe-based PNGs, check Agent-provided PNGs, write manifests, and build preview sheets.
+
+It is **not** an automatic image segmentation or image understanding library. SpriteForge does not look at an uploaded image and figure out what to cut out. That is the LLM/Agent's job.
+
+## Quickest Use
+
+1. Ask an LLM to create a SpriteForge recipe.
+2. Save it as a YAML file.
+3. Render it:
+
+```bash
+pip install -e .[dev,mcp]
+spriteforge render examples/recipes/magic_anvil_hammer.yaml
+```
+
+Output:
+
+```text
+examples/generated/assets/items/magic_anvil_hammer.png
+examples/generated/assets/items/magic_anvil_hammer.json
+```
+
+For a new asset, the most direct prompt is:
+
+```text
+Create a SoloLLM SpriteForge YAML recipe for a 64x64 pixel-fantasy item_icon.
+Use only supported layer kinds and set export.path to examples/generated/assets/items/<name>.png.
+```
 
 ## What It Is For
 
-- Generate reproducible 2D PNG game assets from editable recipes.
-- Render item icons, tiles, UI elements, effects, simple characters, and textures.
-- Let an Agent turn user requests into structured asset recipes.
-- Let an Agent inspect uploaded screenshots or reference images and write extraction plans.
+- Let an LLM turn natural-language art requests into editable YAML/JSON recipes.
+- Render those recipes into reproducible 2D PNG game assets.
+- Let an Agent inspect uploaded screenshots or references and write extraction plans.
 - Package recipe-rendered assets and Agent-provided PNGs into game-ready bundles.
-- Produce manifests and preview contact sheets that can be reviewed or imported into a game workflow.
+- Produce manifests and preview sheets for review or game-engine import.
 
 ## What It Does Not Do
 
@@ -29,7 +57,7 @@ It is **not** an automatic image segmentation or image understanding library. Up
 - It does not call cloud image models or LLM APIs.
 - It does not replace an art director or visual Agent.
 
-## Installation
+## Install
 
 ```bash
 pip install -e .[dev,mcp]
@@ -37,9 +65,9 @@ pip install -e .[dev,mcp]
 
 If `spriteforge` is not on your PATH on Windows, use the full script path or add your Python `Scripts` directory to PATH.
 
-## Usage 1: CLI
+## Usage 1: LLM Recipe -> CLI Render
 
-Validate and render one recipe:
+Most users only need this path. Ask an LLM to write a recipe, then run:
 
 ```bash
 spriteforge validate examples/recipes/magic_anvil_hammer.yaml
@@ -52,7 +80,7 @@ Render all example recipes:
 spriteforge batch examples/recipes/
 ```
 
-Validate and run an Agent extraction plan:
+For image-to-bundle workflows, ask the Agent to inspect the image and write an extraction plan, then run:
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -166,4 +194,3 @@ spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.j
 spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge package-bundle examples/agent_outputs/mock_scene/
 ```
-

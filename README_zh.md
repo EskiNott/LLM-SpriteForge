@@ -6,20 +6,48 @@
 >
 > 本项目完全由 AI 生成，包括初始代码、示例、测试、文档和本 README。用于生产环境前，请自行审查、测试并按需调整。
 
-SoloLLM SpriteForge 是一个面向独立游戏开发者和 AI Agent 的轻量级、本地优先 PNG 游戏素材工具链。
+SoloLLM SpriteForge 是一个给 LLM/Agent 使用的本地轻量工具链，最简单的流程是：
 
-它的核心方式是 **Recipe-first** 和 **Agent-guided**：Agent 用结构化 recipe 或 extraction plan 描述素材，本地 Python 工具链负责校验、渲染、检查、预览和打包。
+```text
+让 LLM 写素材 recipe -> 运行 SpriteForge -> 得到 PNG + manifest。
+```
 
-它 **不是** 自动图片拆分库，也 **不是** 自动看图工具。上传图片的视觉理解、元素判断、文字移除决策、背景清理决策、素材拆分规划，都由 Agent 负责。SpriteForge 只处理确定性、轻量、可测试的工程部分。
+LLM 负责创意和语义判断：决定要画什么、写结构化 recipe，或者在用户上传图片后写 extraction plan。SpriteForge 负责无聊但稳定的工程部分：校验路径和 schema、渲染 recipe-based PNG、检查 Agent-provided PNG、生成 manifest 和 preview sheet。
+
+它 **不是** 自动图片拆分库，也 **不是** 自动看图工具。SpriteForge 不会自己看上传图片并判断要切什么；这是 LLM/Agent 的工作。
+
+## 最简单粗暴的用法
+
+1. 让 LLM 生成一个 SpriteForge recipe。
+2. 保存为 YAML 文件。
+3. 运行渲染命令：
+
+```bash
+pip install -e .[dev,mcp]
+spriteforge render examples/recipes/magic_anvil_hammer.yaml
+```
+
+输出：
+
+```text
+examples/generated/assets/items/magic_anvil_hammer.png
+examples/generated/assets/items/magic_anvil_hammer.json
+```
+
+最直接的 LLM 提示词可以这样写：
+
+```text
+请生成一个 SoloLLM SpriteForge YAML recipe，用于 64x64 像素风 item_icon。
+只使用项目支持的 layer kind，并把 export.path 设置为 examples/generated/assets/items/<name>.png。
+```
 
 ## 项目用途
 
-- 用可编辑 recipe 生成可复现的 2D PNG 游戏素材。
-- 渲染物品图标、tile、UI、特效、简单角色和纹理。
-- 让 Agent 把用户的自然语言需求转换成结构化素材 recipe。
+- 让 LLM 把自然语言美术需求转换成可编辑 YAML/JSON recipe。
+- 把这些 recipe 渲染成可复现的 2D PNG 游戏素材。
 - 让 Agent 查看截图或参考图后输出 extraction plan。
 - 把 recipe 渲染资产和 Agent 提供的 PNG 一起打包成游戏可用 bundle。
-- 生成 manifest 和 preview contact sheet，方便检查或接入游戏项目。
+- 生成 manifest 和 preview sheet，方便检查或接入游戏项目。
 
 ## 本项目不做什么
 
@@ -37,9 +65,9 @@ pip install -e .[dev,mcp]
 
 如果 Windows 上 `spriteforge` 不在 PATH，可以使用完整脚本路径，或把 Python 的 `Scripts` 目录加入 PATH。
 
-## 用法一：CLI 命令行
+## 用法一：LLM Recipe -> CLI 渲染
 
-校验并渲染单个 recipe：
+大多数情况下只需要这条路径。让 LLM 写 recipe，然后运行：
 
 ```bash
 spriteforge validate examples/recipes/magic_anvil_hammer.yaml
@@ -52,7 +80,7 @@ spriteforge render examples/recipes/magic_anvil_hammer.yaml
 spriteforge batch examples/recipes/
 ```
 
-校验并执行 Agent 生成的 extraction plan：
+如果是从图片拆分/打包资产，先让 Agent 看图并写 extraction plan，然后运行：
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -166,4 +194,3 @@ spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.j
 spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge package-bundle examples/agent_outputs/mock_scene/
 ```
-
