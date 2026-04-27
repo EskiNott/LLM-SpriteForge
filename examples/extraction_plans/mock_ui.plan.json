@@ -9,7 +9,8 @@
     }
   ],
   "notes": [
-    "Bars are split into frame, empty, and fill by the Agent plan."
+    "Bars are recreated into frame, empty, and fill outputs by the Agent plan.",
+    "The source UI image is reference material only; SpriteForge does not erase text or split screenshots automatically."
   ],
   "elements": [
     {
@@ -51,4 +52,3 @@
     "preview_sheet": "examples/agent_outputs/mock_ui/previews/extracted_contact_sheet.png"
   }
 }
-

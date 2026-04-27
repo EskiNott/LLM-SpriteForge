@@ -6,7 +6,7 @@
 >
 > 本仓库完全由 AI 生成，包括代码、示例、测试、文档和 README。请把它当作 AI 生成的原型项目，正式使用前自行审查。
 
-LLM SpriteForge 让你直接要求 Agent 画简单的 2D 游戏素材，并在本地得到 PNG 文件。
+LLM SpriteForge 让你直接要求 Agent 创建小型、独立的 2D 游戏素材，并在本地得到 PNG 文件。
 
 ```text
 你：“请帮我画一个 64x64 像素风红色药水图标。”
@@ -23,7 +23,13 @@ Agent：在本地使用 SpriteForge，然后返回 PNG。
 
 ## 这是什么
 
-LLM SpriteForge 是给 AI Agent 使用的本地工具。Agent 把你的自然语言需求转换成结构化素材描述，然后 SpriteForge 把这个描述渲染成 PNG 素材。
+LLM SpriteForge 是给 AI Agent 使用的本地渲染工具。正确流程是：
+
+1. 用户描述想要的素材。
+2. Agent 编写结构化 SpriteForge recipe。
+3. SpriteForge 校验 recipe，并从 recipe 渲染出干净的 PNG 素材。
+
+最重要的一点：SpriteForge 用来创建新的、独立的素材，不是截图拆图工具。
 
 它适合生成小型、可复现的游戏素材，例如：
 
@@ -34,7 +40,24 @@ LLM SpriteForge 是给 AI Agent 使用的本地工具。Agent 把你的自然语
 - 小角色或纹理
 - 预览图和素材 bundle manifest
 
-SpriteForge 不是 AI 图像模型。它不会自己理解上传图片，不会自动拆截图，不会 OCR，不会去背景，也不会调用云端图像 API。这些判断都由 Agent 负责。
+## 重要限制
+
+SpriteForge 不是 AI 图像模型，也不是自动素材提取器。
+
+它不能：
+
+- 把完整截图自动变成干净、可直接进游戏的 sprite
+- 给角色或道具自动去背景
+- 擦掉按钮上的文字
+- 从成品场景里语义分割出分层对象
+- 自己 OCR 或理解上传图片
+- 调用云端图像 API
+
+如果用户上传截图，这张图只能作为参考。Agent 可以看图、判断哪些设计元素值得复刻，然后用 recipe 重新生成干净素材。直接从截图矩形裁切出来的图片只是参考裁切，不是可直接用于游戏项目的素材。
+
+裁剪、抠图、擦除背景、inpaint 修补也不等于重绘。这些最多只能用于标注或临时参考，不能包装成“已经重建好的游戏素材”。高还原截图拆分需要真正的重绘步骤：由美术、专门的图像生成模型，或其他外部美术管线完成。SpriteForge 可以校验和打包这些已经干净的 PNG，但它自己不能完成这种级别的重绘。
+
+如果当前没有外部美术管线，Agent 应走 best-effort redraw 流程：根据参考图重新画独立素材，不复用原图像素，生成重组预览、原图对比和素材总览，并在返回前修掉明显的形状/布局错误。见 [重绘工作流程](docs/redraw-workflow_zh.md)。
 
 ## Getting Started / 从 0 生成第一张图
 
@@ -128,16 +151,6 @@ examples/generated/assets/items/red_potion.json
 
 `.png` 是游戏素材，`.json` 是给游戏工作流使用的元数据。
 
-### 5. 处理上传截图
-
-你也可以让 Agent 从截图中规划可复用素材：
-
-```text
-请把这张游戏截图整理成可复用的 UI 按钮、血条、图标，并生成预览 bundle。
-```
-
-Agent 负责看图和判断。SpriteForge 只负责校验 plan、渲染 recipe-based assets、检查已有 PNG，并打包 bundle。
-
 ## Agent 可以调用什么
 
 通过 MCP 接入后，SpriteForge 暴露这些工具：
@@ -148,6 +161,8 @@ Agent 负责看图和判断。SpriteForge 只负责校验 plan、渲染 recipe-b
 - `validate_extraction_plan`
 - `render_extraction_plan`
 - `package_asset_bundle`
+- `get_redraw_workflow`
+- `validate_redraw_bundle`
 
 推荐 Agent 指令：
 
@@ -155,8 +170,16 @@ Agent 负责看图和判断。SpriteForge 只负责校验 plan、渲染 recipe-b
 当用户请求游戏素材时，在幕后使用 SpriteForge。
 不要要求用户自己写 recipe。
 你需要自己创建 recipe、校验、渲染，并把 PNG 返回给用户。
-当用户上传截图时，你需要自己看图并写 extraction plan。
-不要让 SpriteForge 做图像理解、OCR、语义分割或去背景。
+当用户上传截图时，只把截图当作参考。
+不要把截图矩形裁切结果当成可直接进游戏的素材返回。
+如果用户想从截图中得到素材，需要用 recipe 重新生成干净版本；或者明确说明真实提取需要人工清理、语义分割或专门的图像编辑流程。
+不要把裁剪、mask、擦除或 inpaint 结果称为重绘。
+如果用户要求高还原重绘，需要先使用真正的重绘/图像生成/美术管线，再让 SpriteForge 校验和打包干净 PNG。
+如果没有外部美术管线，而用户仍然想要可用素材，创建 best-effort redraw bundle，并在 manifest 中使用 mode: best_effort_redraw_no_source_pixels。
+bundle 必须包含重绘 PNG、manifest、重组预览、原图对比图和 contact sheet。
+回答前必须检查对比图，修掉明显的轮廓、比例、布局、运行时文字和背景黑洞问题。
+返回 best-effort redraw bundle 前必须调用 `validate_redraw_bundle`。
+不要让 SpriteForge 做图像理解、OCR、语义分割、去背景、inpaint 或截图拆图。
 ```
 
 ## 手动命令
@@ -181,6 +204,13 @@ spriteforge batch examples/recipes/
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge package-bundle examples/agent_outputs/mock_scene/
+```
+
+查看和校验截图重绘流程：
+
+```bash
+spriteforge redraw-workflow
+spriteforge validate-redraw-bundle path/to/best_effort_redraw_bundle/
 ```
 
 ## Python API
@@ -211,4 +241,3 @@ python -m ruff check src tests
 ## 许可证
 
 MIT。见 [LICENSE](LICENSE)。
-

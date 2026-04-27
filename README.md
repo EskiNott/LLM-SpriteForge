@@ -6,7 +6,7 @@
 >
 > This repository was generated entirely by AI, including code, examples, tests, docs, and README files. Treat it as an AI-generated prototype and review it before serious use.
 
-LLM SpriteForge lets you ask an Agent to draw simple 2D game assets and get local PNG files back.
+LLM SpriteForge lets you ask an Agent to create small, isolated 2D game assets and get local PNG files back.
 
 ```text
 You:   "Please draw me a 64x64 pixel-art red potion icon."
@@ -23,7 +23,13 @@ You do not need to write YAML, recipes, manifests, or CLI commands during normal
 
 ## What It Is
 
-LLM SpriteForge is a local tool used by an AI Agent. The Agent turns your natural-language request into a structured asset description, then SpriteForge renders that description into PNG assets.
+LLM SpriteForge is a local rendering tool used by an AI Agent. The intended flow is:
+
+1. You describe the asset you want.
+2. The Agent writes a structured SpriteForge recipe.
+3. SpriteForge validates and renders a clean PNG asset from that recipe.
+
+The important part: SpriteForge is for creating original, isolated assets. It is not a screenshot-ripping pipeline.
 
 It is useful when you want small, reproducible game assets such as:
 
@@ -34,7 +40,24 @@ It is useful when you want small, reproducible game assets such as:
 - tiny characters or textures
 - preview sheets and asset bundle manifests
 
-SpriteForge is not an AI image model. It does not understand uploaded images by itself, segment screenshots, OCR text, remove backgrounds, or call cloud image APIs. The Agent makes those decisions.
+## Important Limits
+
+SpriteForge is not an AI image model and it is not an automatic asset extractor.
+
+It does **not**:
+
+- turn full screenshots into clean game-ready sprites
+- remove backgrounds from characters or props
+- erase UI text from buttons
+- segment layered objects from a finished scene
+- OCR or understand uploaded images by itself
+- call cloud image APIs
+
+If a user uploads a screenshot, the screenshot should be treated as reference material only. The Agent may inspect it, identify useful design targets, and then create new clean assets from recipes. Rectangular crops from screenshots are reference crops, not production-ready game assets.
+
+Cropping, masking, background erasing, and inpainting are also not redraw workflows. They may be useful for annotation or temporary reference sheets, but they must not be presented as rebuilt game assets. High-fidelity screenshot decomposition requires a real redraw step by an artist, a dedicated image-generation model, or another external art pipeline; SpriteForge can package the resulting clean PNG files, but it cannot create that kind of redraw by itself.
+
+When no external art pipeline is available, Agents should follow the best-effort redraw workflow: redraw independent assets from reference without source pixels, build a recomposed preview, compare it with the source, and fix obvious shape/layout errors before returning. See [Redraw Workflow](docs/redraw-workflow.md).
 
 ## Getting Started
 
@@ -128,16 +151,6 @@ examples/generated/assets/items/red_potion.json
 
 The `.png` file is the game asset. The `.json` file is metadata for game workflows.
 
-### 5. Use it with uploaded screenshots
-
-You can also ask an Agent to plan reusable assets from a screenshot:
-
-```text
-Please turn this game screenshot into reusable UI buttons, health bars, icons, and a preview bundle.
-```
-
-The Agent is responsible for visual reasoning. SpriteForge only validates the plan, renders recipe-based assets, checks provided PNG files, and packages the bundle.
-
 ## What The Agent Can Call
 
 When connected through MCP, SpriteForge exposes these tools:
@@ -148,6 +161,8 @@ When connected through MCP, SpriteForge exposes these tools:
 - `validate_extraction_plan`
 - `render_extraction_plan`
 - `package_asset_bundle`
+- `get_redraw_workflow`
+- `validate_redraw_bundle`
 
 Suggested Agent instruction:
 
@@ -155,8 +170,16 @@ Suggested Agent instruction:
 When the user asks for a game asset, use SpriteForge behind the scenes.
 Do not ask the user to write recipes.
 Create the recipe yourself, validate it, render it, and return the PNG.
-For uploaded screenshots, inspect the image yourself and write an extraction plan.
-SpriteForge must not be used for image understanding, OCR, segmentation, or background removal.
+For uploaded screenshots, treat the image as reference only.
+Do not return rectangular screenshot crops as game-ready assets.
+If the user wants assets from a screenshot, recreate them as clean recipe-rendered assets, or clearly explain that real extraction requires manual cleanup, segmentation, or a dedicated image-editing workflow.
+Do not call crop, mask, erase, or inpaint output a redraw.
+If high-fidelity redraw is required, use an actual redraw/image-generation/art pipeline first, then let SpriteForge validate and package the clean PNG outputs.
+If no external art pipeline is available and the user still wants usable assets, create a best-effort redraw bundle with mode best_effort_redraw_no_source_pixels.
+The bundle must include redrawn PNGs, a manifest, a recomposed preview, a source-vs-redraw comparison, and a contact sheet.
+Before returning, inspect the comparison and fix obvious silhouette, proportion, layout, runtime-text, and background-hole problems.
+Call `validate_redraw_bundle` before returning a best-effort redraw bundle.
+SpriteForge must not be used for image understanding, OCR, segmentation, background removal, inpainting, or screenshot ripping.
 ```
 
 ## Manual Commands
@@ -181,6 +204,13 @@ Run an example extraction plan:
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge render-plan examples/extraction_plans/mock_scene.plan.json
 spriteforge package-bundle examples/agent_outputs/mock_scene/
+```
+
+Show and validate the screenshot redraw workflow:
+
+```bash
+spriteforge redraw-workflow
+spriteforge validate-redraw-bundle path/to/best_effort_redraw_bundle/
 ```
 
 ## Python API
@@ -211,4 +241,3 @@ python -m ruff check src tests
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

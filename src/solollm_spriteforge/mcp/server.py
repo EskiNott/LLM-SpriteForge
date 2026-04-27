@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from .tools import (
     create_recipe_template_tool,
+    get_redraw_workflow_tool,
     package_asset_bundle_tool,
     render_asset_tool,
     render_extraction_plan_tool,
     validate_extraction_plan_tool,
     validate_recipe_tool,
+    validate_redraw_bundle_tool,
 )
 
 
@@ -24,6 +26,8 @@ def create_server():
     server.tool(name="validate_extraction_plan")(validate_extraction_plan_tool)
     server.tool(name="render_extraction_plan")(render_extraction_plan_tool)
     server.tool(name="package_asset_bundle")(package_asset_bundle_tool)
+    server.tool(name="get_redraw_workflow")(get_redraw_workflow_tool)
+    server.tool(name="validate_redraw_bundle")(validate_redraw_bundle_tool)
     return server
 
 
@@ -33,4 +37,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

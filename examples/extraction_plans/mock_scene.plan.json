@@ -9,7 +9,9 @@
     }
   ],
   "notes": [
-    "Visual analysis and decomposition decisions were made by the Agent."
+    "Visual analysis and decomposition decisions were made by the Agent.",
+    "The source image is reference material only; SpriteForge does not crop or clean screenshots into production assets.",
+    "Outputs are either recipe-rendered assets or already-clean Agent-provided PNG files."
   ],
   "elements": [
     {
@@ -69,4 +71,3 @@
     "preview_sheet": "examples/agent_outputs/mock_scene/previews/extracted_contact_sheet.png"
   }
 }
-

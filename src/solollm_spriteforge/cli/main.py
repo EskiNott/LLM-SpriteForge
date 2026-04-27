@@ -17,6 +17,10 @@ from solollm_spriteforge.recipes.loader import validate_recipe as validate_recip
 from solollm_spriteforge.recipes.templates import create_recipe_template
 from solollm_spriteforge.renderers.registry import render_recipe as render_recipe_api
 from solollm_spriteforge.version import __version__
+from solollm_spriteforge.workflows.redraw import (
+    get_redraw_workflow as get_redraw_workflow_api,
+    validate_redraw_bundle as validate_redraw_bundle_api,
+)
 
 app = typer.Typer(
     name="spriteforge",
@@ -212,3 +216,45 @@ def preview_bundle(
         _handle_error(exc)
     console.print(f"[green]Preview[/green] {preview_path}")
 
+
+@app.command("redraw-workflow")
+def redraw_workflow(
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the workflow contract as JSON."),
+    ] = False,
+) -> None:
+    """Show the screenshot best-effort redraw workflow contract for Agents."""
+    workflow = get_redraw_workflow_api()
+    if json_output:
+        console.print(json.dumps(workflow, indent=2))
+        return
+    console.print("[green]Best-effort redraw workflow[/green]")
+    console.print(f"Mode: {workflow['manifest_mode']}")
+    console.print(workflow["principle"])
+    console.print("Required outputs:")
+    for item in workflow["required_outputs"]:
+        console.print(f"- {item}")
+    console.print("Quality gate:")
+    for item in workflow["quality_gate"]:
+        console.print(f"- {item}")
+
+
+@app.command("validate-redraw-bundle")
+def validate_redraw_bundle(
+    bundle_or_manifest: Annotated[
+        Path,
+        typer.Argument(help="Best-effort redraw bundle root or manifest JSON."),
+    ],
+    project_root: Annotated[Path, typer.Option("--project-root", help="Project root.")] = Path("."),
+) -> None:
+    """Validate a best-effort redraw bundle contract."""
+    try:
+        result = validate_redraw_bundle_api(bundle_or_manifest, project_root=project_root)
+    except Exception as exc:
+        _handle_error(exc)
+    console.print(f"[green]OK[/green] redraw bundle {result['manifest_path']}")
+    console.print(f"[green]Assets[/green] {result['asset_count']}")
+    console.print(f"[green]Previews[/green] {result['preview_count']}")
+    for warning in result["warnings"]:
+        console.print(f"[yellow]Warning[/yellow] {warning}")

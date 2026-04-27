@@ -16,3 +16,8 @@ def test_cli_validate_recipe() -> None:
     assert result.exit_code == 0
     assert "OK" in result.stdout
 
+
+def test_cli_redraw_workflow_json() -> None:
+    result = CliRunner().invoke(app, ["redraw-workflow", "--json"])
+    assert result.exit_code == 0
+    assert "best_effort_redraw_no_source_pixels" in result.stdout

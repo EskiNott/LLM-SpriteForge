@@ -20,6 +20,8 @@ examples/agent_outputs/*/extraction_plan.json
 examples/agent_outputs/*/assets/**/*.json
 examples/agent_outputs/*/assets/extracted/fx/
 examples/agent_outputs/*/assets/extracted/ui/
+examples/agent_outputs/*_best_effort_redraw/
+examples/reference_decompositions/
 
 # Local editor and OS noise
 .DS_Store

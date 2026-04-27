@@ -9,7 +9,8 @@
     }
   ],
   "notes": [
-    "The enemy cutout is agent-provided; the fire loop is rendered from a recipe."
+    "The enemy cutout is an already-clean Agent-provided PNG; the fire loop is rendered from a recipe.",
+    "SpriteForge does not remove the enemy background from a screenshot."
   ],
   "elements": [
     {
@@ -54,4 +55,3 @@
     "preview_sheet": "examples/agent_outputs/mock_enemy/previews/extracted_contact_sheet.png"
   }
 }
-

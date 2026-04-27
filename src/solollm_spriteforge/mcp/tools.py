@@ -9,6 +9,7 @@ from solollm_spriteforge.plans.runner import render_plan
 from solollm_spriteforge.recipes.loader import validate_recipe
 from solollm_spriteforge.recipes.templates import create_recipe_template
 from solollm_spriteforge.renderers.registry import render_recipe
+from solollm_spriteforge.workflows.redraw import get_redraw_workflow, validate_redraw_bundle
 
 
 def validate_recipe_tool(path: str) -> dict[str, Any]:
@@ -56,3 +57,13 @@ def package_asset_bundle_tool(bundle_root: str, project_root: str = ".") -> dict
         "warnings": result.warnings,
     }
 
+
+def get_redraw_workflow_tool() -> dict[str, Any]:
+    """Return the mandatory workflow for screenshot-to-asset best-effort redraw tasks."""
+    return {"ok": True, "workflow": get_redraw_workflow()}
+
+
+def validate_redraw_bundle_tool(bundle_or_manifest: str, project_root: str = ".") -> dict[str, Any]:
+    """Validate that a best-effort redraw bundle follows the Agent workflow contract."""
+    result = validate_redraw_bundle(bundle_or_manifest, project_root=project_root)
+    return result
