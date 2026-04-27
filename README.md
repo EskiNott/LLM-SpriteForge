@@ -4,42 +4,45 @@
 
 > **AI-generated project notice**
 >
-> This project was generated entirely by AI, including the initial codebase, examples, tests, documentation, and README files. Review and test it before production use.
+> This repository was generated entirely by AI, including code, examples, tests, docs, and README files. Treat it as an AI-generated prototype and review it before serious use.
 
-LLM SpriteForge is a local PNG game asset toolchain for AI Agents.
-
-The intended user experience is simple:
+LLM SpriteForge lets you ask an Agent to draw simple 2D game assets and get local PNG files back.
 
 ```text
-User: "Please draw me a 2D pixel-art magic anvil with a hammer on top."
-Agent: writes a SpriteForge recipe, renders it locally, returns PNG + manifest.
+You:   "Please draw me a 64x64 pixel-art red potion icon."
+Agent: uses SpriteForge locally and returns a PNG.
 ```
 
-The user asks in natural language. The Agent handles the recipe. SpriteForge validates and renders the deterministic output.
+You do not need to write YAML, recipes, manifests, or CLI commands during normal use. Those are implementation details for the Agent.
 
-## Example Outputs
-
-These examples were rendered from recipes in this repository.
+## Preview
 
 | Magic anvil | Potion | Grass tile | UI button | Fire FX |
 |---|---|---|---|---|
 | <img src="docs/assets/readme/magic_anvil_hammer.png" width="128" alt="Magic anvil and hammer"> | <img src="docs/assets/readme/red_potion.png" width="96" alt="Red potion"> | <img src="docs/assets/readme/grass_tile.png" width="96" alt="Grass tile"> | <img src="docs/assets/readme/fantasy_button.png" width="160" alt="Fantasy button"> | <img src="docs/assets/readme/fire_fx.png" width="240" alt="Fire FX spritesheet"> |
 
-## What This Project Does
+## What It Is
 
-- Lets an Agent turn natural-language art requests into editable YAML/JSON recipes.
-- Renders recipe-based PNG assets locally with deterministic seeds.
-- Generates manifests and preview sheets for game workflows.
-- Validates paths, schemas, asset kinds, and Agent-authored extraction plans.
-- Packages recipe-rendered assets and Agent-provided PNGs into asset bundles.
+LLM SpriteForge is a local tool used by an AI Agent. The Agent turns your natural-language request into a structured asset description, then SpriteForge renders that description into PNG assets.
 
-SpriteForge is not an AI image model. It does not call cloud APIs, segment screenshots, OCR text, remove backgrounds, or understand uploaded images. Those decisions belong to the Agent.
+It is useful when you want small, reproducible game assets such as:
 
-## Getting Started: Generate Your First Image With An Agent
+- item icons
+- tiles
+- UI buttons and bars
+- simple effects
+- tiny characters or textures
+- preview sheets and asset bundle manifests
 
-This section is written for the actual user flow: you ask an Agent to draw something, and the Agent uses SpriteForge in the background.
+SpriteForge is not an AI image model. It does not understand uploaded images by itself, segment screenshots, OCR text, remove backgrounds, or call cloud image APIs. The Agent makes those decisions.
 
-### 1. Prepare the local tool
+## Getting Started
+
+This is the intended user flow from zero to first image.
+
+### 1. Install the local tool
+
+Clone the repository and install it in editable mode:
 
 ```bash
 git clone https://github.com/EskiNott/LLM-SpriteForge.git
@@ -49,7 +52,7 @@ pip install -e .[dev,mcp]
 
 Use Python 3.11 or newer.
 
-If your shell has trouble with extras, quote the package spec instead:
+If your shell has trouble with extras, use quotes:
 
 ```bash
 pip install -e ".[dev,mcp]"
@@ -57,7 +60,7 @@ pip install -e ".[dev,mcp]"
 
 ### 2. Add SpriteForge to your Agent editor
 
-Add this MCP server configuration to your Agent editor:
+Add SpriteForge as an MCP server in your Agent editor:
 
 ```json
 {
@@ -71,7 +74,7 @@ Add this MCP server configuration to your Agent editor:
 }
 ```
 
-Replace `PATH_TO_YOUR/LLM-SpriteForge` with your local project path.
+Replace `PATH_TO_YOUR/LLM-SpriteForge` with the folder where you cloned this repository.
 
 Example on Windows:
 
@@ -87,27 +90,30 @@ Example on Windows:
 }
 ```
 
-Restart your Agent editor after changing the MCP configuration.
+Restart your Agent editor after changing MCP settings.
 
-### 3. Ask the Agent to draw something
+### 3. Ask the Agent to draw an asset
 
-Use a normal natural-language request:
+Use normal language:
 
 ```text
 Please draw me a 64x64 pixel-art red potion icon.
 ```
 
-Or:
+Other examples:
 
 ```text
-Please draw me a 2D pixel-art magic anvil with a hammer on top.
+Please draw a 2D pixel-art magic anvil with a hammer on top.
+Please make a dark forest grass tile for a top-down RPG.
+Please create a fantasy UI button with idle and pressed states.
+Please create a looping pixel-art fire effect spritesheet.
 ```
 
-You should not need to ask for YAML, recipes, manifests, or CLI commands. The Agent should handle that.
+The Agent should return a PNG image. It may also return a manifest JSON file.
 
-### 4. Get the generated files
+### 4. Find the generated files
 
-The Agent should return the generated PNG to you. By default, rendered files are written under:
+By default, rendered assets are written under:
 
 ```text
 examples/generated/assets/
@@ -116,47 +122,25 @@ examples/generated/assets/
 For example:
 
 ```text
-examples/generated/assets/items/magic_anvil_hammer.png
-examples/generated/assets/items/magic_anvil_hammer.json
+examples/generated/assets/items/red_potion.png
+examples/generated/assets/items/red_potion.json
 ```
 
-The `.png` is the image asset. The `.json` is the asset manifest.
+The `.png` file is the game asset. The `.json` file is metadata for game workflows.
 
-### 5. For uploaded screenshots
+### 5. Use it with uploaded screenshots
 
-You can also ask the Agent to plan reusable assets from an uploaded game screenshot:
+You can also ask an Agent to plan reusable assets from a screenshot:
 
 ```text
 Please turn this game screenshot into reusable UI buttons, health bars, icons, and a preview bundle.
 ```
 
-The Agent must inspect the image and decide what to extract. SpriteForge only validates, renders, checks PNG files, and packages the final bundle.
+The Agent is responsible for visual reasoning. SpriteForge only validates the plan, renders recipe-based assets, checks provided PNG files, and packages the bundle.
 
-### 6. If you are not using an Agent editor
+## What The Agent Can Call
 
-You can still test the renderer manually:
-
-```bash
-spriteforge render examples/recipes/magic_anvil_hammer.yaml
-```
-
-## Use With An Agent Editor
-
-Connect SpriteForge as an MCP server:
-
-```json
-{
-  "mcpServers": {
-    "spriteforge": {
-      "command": "python",
-      "args": ["-m", "solollm_spriteforge.mcp.server"],
-      "cwd": "F:\\Desktop\\SoloLLM SpriteForge"
-    }
-  }
-}
-```
-
-Available MCP tools:
+When connected through MCP, SpriteForge exposes these tools:
 
 - `validate_recipe`
 - `render_asset`
@@ -168,56 +152,30 @@ Available MCP tools:
 Suggested Agent instruction:
 
 ```text
-When the user asks for a game asset, create a SpriteForge recipe behind the scenes,
-validate it, render it, and return the PNG. Do not ask the user to write recipes.
-For uploaded images, inspect the image yourself, write an extraction plan, then use
-SpriteForge only for validation, recipe rendering, PNG checks, and bundle packaging.
+When the user asks for a game asset, use SpriteForge behind the scenes.
+Do not ask the user to write recipes.
+Create the recipe yourself, validate it, render it, and return the PNG.
+For uploaded screenshots, inspect the image yourself and write an extraction plan.
+SpriteForge must not be used for image understanding, OCR, segmentation, or background removal.
 ```
 
-## Common Workflows
+## Manual Commands
 
-### 1. Natural language to PNG
+You do not need these in normal Agent usage, but they are useful for testing.
 
-User prompt:
-
-```text
-Please draw me a 64x64 pixel-art red potion icon.
-```
-
-Agent action:
-
-```text
-create recipe -> validate_recipe -> render_asset -> return PNG
-```
-
-Manual equivalent:
+Render one example:
 
 ```bash
-spriteforge validate examples/recipes/red_potion.yaml
-spriteforge render examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-### 2. Batch render recipes
+Render all examples:
 
 ```bash
 spriteforge batch examples/recipes/
 ```
 
-### 3. Uploaded image to asset bundle
-
-User prompt:
-
-```text
-Please turn this game screenshot into reusable UI buttons, bars, icons, and a preview bundle.
-```
-
-Agent action:
-
-```text
-inspect image -> write extraction_plan.json -> render-plan -> package-bundle
-```
-
-Manual equivalent:
+Run an example extraction plan:
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -229,15 +187,9 @@ spriteforge package-bundle examples/agent_outputs/mock_scene/
 
 ```python
 from solollm_spriteforge import render_recipe
-from solollm_spriteforge.plans import render_plan, validate_extraction_plan
-from solollm_spriteforge.bundles import package_bundle
 
-asset = render_recipe("examples/recipes/magic_anvil_hammer.yaml")
-print(asset.output_path)
-
-plan = validate_extraction_plan("examples/extraction_plans/mock_scene.plan.json")
-run = render_plan("examples/extraction_plans/mock_scene.plan.json")
-bundle = package_bundle("examples/agent_outputs/mock_scene/")
+result = render_recipe("examples/recipes/magic_anvil_hammer.yaml")
+print(result.output_path)
 ```
 
 ## Supported Asset Families
@@ -247,17 +199,6 @@ bundle = package_bundle("examples/agent_outputs/mock_scene/")
 - `ui`: button, panel, frame, slot, health bar, mana bar, progress bar
 - `fx`: fire, explosion, magic circle, sparkle, slash, impact ring
 - lightweight `character` and `texture` renderers
-
-## Project Layout
-
-```text
-src/solollm_spriteforge/   Python package
-examples/recipes/          Example asset recipes
-examples/extraction_plans/ Example Agent extraction plans
-docs/                      Documentation
-skills/procedural-game-art ChatGPT/Codex skill draft
-tests/                     Pytest suite
-```
 
 ## Development
 
@@ -270,3 +211,4 @@ python -m ruff check src tests
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
