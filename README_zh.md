@@ -9,10 +9,10 @@
 SoloLLM SpriteForge 是一个给 LLM/Agent 使用的本地轻量工具链，最简单的流程是：
 
 ```text
-让 LLM 写素材 recipe -> 运行 SpriteForge -> 得到 PNG + manifest。
+用户说“请帮我画一个……” -> Agent 写 recipe -> SpriteForge 渲染 PNG + manifest。
 ```
 
-LLM 负责创意和语义判断：决定要画什么、写结构化 recipe，或者在用户上传图片后写 extraction plan。SpriteForge 负责无聊但稳定的工程部分：校验路径和 schema、渲染 recipe-based PNG、检查 Agent-provided PNG、生成 manifest 和 preview sheet。
+用户不应该需要知道 recipe 是什么。在理想流程里，Agent 会把这部分藏在背后：把用户的自然语言需求转换成结构化 recipe，调用 SpriteForge，然后把生成的 PNG 返回给用户。SpriteForge 负责无聊但稳定的工程部分：校验路径和 schema、渲染 recipe-based PNG、检查 Agent-provided PNG、生成 manifest 和 preview sheet。
 
 它 **不是** 自动图片拆分库，也 **不是** 自动看图工具。SpriteForge 不会自己看上传图片并判断要切什么；这是 LLM/Agent 的工作。
 
@@ -26,32 +26,32 @@ LLM 负责创意和语义判断：决定要画什么、写结构化 recipe，或
 
 ## 最简单粗暴的用法
 
-1. 让 LLM 生成一个 SpriteForge recipe。
-2. 保存为 YAML 文件。
-3. 运行渲染命令：
+在已经接入 SpriteForge 的 Agent 编辑器里，用户侧流程应该简单到只需要说：
+
+```text
+请帮我画一个 2D 像素风魔法铁砧，铁砧上放一把锤子。
+```
+
+然后 Agent 应该自动：
+
+```text
+1. 写 SpriteForge recipe。
+2. 校验 recipe。
+3. 调用 SpriteForge 渲染。
+4. 返回 PNG 和 manifest。
+```
+
+如果你没有接入 Agent，只是手动使用项目，可以自己运行最后一步：
 
 ```bash
 pip install -e .[dev,mcp]
 spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-输出：
-
-```text
-examples/generated/assets/items/magic_anvil_hammer.png
-examples/generated/assets/items/magic_anvil_hammer.json
-```
-
-最直接的 LLM 提示词可以这样写：
-
-```text
-请生成一个 SoloLLM SpriteForge YAML recipe，用于 64x64 像素风 item_icon。
-只使用项目支持的 layer kind，并把 export.path 设置为 examples/generated/assets/items/<name>.png。
-```
-
 ## 项目用途
 
-- 让 LLM 把自然语言美术需求转换成可编辑 YAML/JSON recipe。
+- 让用户直接用自然语言请求游戏素材。
+- 让 LLM/Agent 在幕后把这些请求转换成可编辑 YAML/JSON recipe。
 - 把这些 recipe 渲染成可复现的 2D PNG 游戏素材。
 - 让 Agent 查看截图或参考图后输出 extraction plan。
 - 把 recipe 渲染资产和 Agent 提供的 PNG 一起打包成游戏可用 bundle。
@@ -73,9 +73,15 @@ pip install -e .[dev,mcp]
 
 如果 Windows 上 `spriteforge` 不在 PATH，可以使用完整脚本路径，或把 Python 的 `Scripts` 目录加入 PATH。
 
-## 用法一：LLM Recipe -> CLI 渲染
+## 用法一：Agent 自然语言 -> PNG
 
-大多数情况下只需要这条路径。让 LLM 写 recipe，然后运行：
+这是最主要的使用方式。用户只需要说：
+
+```text
+请帮我画一个 64x64 像素风红色药水图标。
+```
+
+Agent 在内部使用 SpriteForge。如果你需要手动运行 Agent 生成的 recipe，可以用：
 
 ```bash
 spriteforge validate examples/recipes/magic_anvil_hammer.yaml
@@ -88,7 +94,13 @@ spriteforge render examples/recipes/magic_anvil_hammer.yaml
 spriteforge batch examples/recipes/
 ```
 
-如果是从图片拆分/打包资产，先让 Agent 看图并写 extraction plan，然后运行：
+对于上传图片，用户可以说：
+
+```text
+请把这张游戏截图整理成可复用的 UI 按钮、血条、图标，并生成预览 bundle。
+```
+
+Agent 负责看图和写 extraction plan。SpriteForge 负责确定性的校验、渲染和打包：
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -142,7 +154,7 @@ SpriteForge 提供可选 MCP server，Agent 编辑器可以把它作为本地工
 
 ```text
 使用 SpriteForge 处理确定性的本地 PNG 游戏素材流程。
-文字需求：先生成 asset recipe，再校验，然后渲染。
+普通用户会说“请帮我画一个……”，Agent 需要在幕后生成 asset recipe、校验并渲染。
 上传图片需求：Agent 自己做视觉理解，写 extraction plan，
 再校验 plan、渲染 recipe-based assets、检查 Agent-provided PNG，并打包 bundle。
 不要要求 SpriteForge 自动分割图片、OCR、去背景或分析像素语义。

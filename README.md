@@ -9,10 +9,10 @@
 SoloLLM SpriteForge is a tiny local toolchain for the simplest LLM art workflow:
 
 ```text
-Ask an LLM to write an asset recipe -> run SpriteForge -> get PNG + manifest.
+User says "draw me a ..." -> Agent writes a recipe -> SpriteForge renders PNG + manifest.
 ```
 
-The LLM does the creative and semantic work. It decides what the asset should be, writes a structured recipe, or writes an extraction plan for uploaded images. SpriteForge does the boring deterministic work: validate paths and schemas, render recipe-based PNGs, check Agent-provided PNGs, write manifests, and build preview sheets.
+The user should not need to know what a recipe is. In the intended workflow, the Agent hides that part: it turns the user's natural-language request into a structured recipe, calls SpriteForge, then returns the generated PNG. SpriteForge does the boring deterministic work: validate paths and schemas, render recipe-based PNGs, check Agent-provided PNGs, write manifests, and build preview sheets.
 
 It is **not** an automatic image segmentation or image understanding library. SpriteForge does not look at an uploaded image and figure out what to cut out. That is the LLM/Agent's job.
 
@@ -26,32 +26,32 @@ These PNGs are rendered from the example recipes in this repository.
 
 ## Quickest Use
 
-1. Ask an LLM to create a SpriteForge recipe.
-2. Save it as a YAML file.
-3. Render it:
+In an Agent editor with SpriteForge connected, the user-facing workflow should be this simple:
+
+```text
+Please draw me a 2D pixel-art magic anvil with a hammer on top.
+```
+
+The Agent should then:
+
+```text
+1. Write a SpriteForge recipe.
+2. Validate it.
+3. Render it with SpriteForge.
+4. Return the PNG and manifest.
+```
+
+If you are using the project manually without an Agent integration, run the same final render step yourself:
 
 ```bash
 pip install -e .[dev,mcp]
 spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-Output:
-
-```text
-examples/generated/assets/items/magic_anvil_hammer.png
-examples/generated/assets/items/magic_anvil_hammer.json
-```
-
-For a new asset, the most direct prompt is:
-
-```text
-Create a SoloLLM SpriteForge YAML recipe for a 64x64 pixel-fantasy item_icon.
-Use only supported layer kinds and set export.path to examples/generated/assets/items/<name>.png.
-```
-
 ## What It Is For
 
-- Let an LLM turn natural-language art requests into editable YAML/JSON recipes.
+- Let users request game art in natural language.
+- Let an LLM/Agent turn those requests into editable YAML/JSON recipes behind the scenes.
 - Render those recipes into reproducible 2D PNG game assets.
 - Let an Agent inspect uploaded screenshots or references and write extraction plans.
 - Package recipe-rendered assets and Agent-provided PNGs into game-ready bundles.
@@ -73,9 +73,15 @@ pip install -e .[dev,mcp]
 
 If `spriteforge` is not on your PATH on Windows, use the full script path or add your Python `Scripts` directory to PATH.
 
-## Usage 1: LLM Recipe -> CLI Render
+## Usage 1: Agent Natural Language -> PNG
 
-Most users only need this path. Ask an LLM to write a recipe, then run:
+This is the main intended use. The user says:
+
+```text
+Please draw me a 64x64 pixel-art red potion icon.
+```
+
+The Agent uses SpriteForge internally. If you need to run the generated recipe by hand, use:
 
 ```bash
 spriteforge validate examples/recipes/magic_anvil_hammer.yaml
@@ -88,7 +94,13 @@ Render all example recipes:
 spriteforge batch examples/recipes/
 ```
 
-For image-to-bundle workflows, ask the Agent to inspect the image and write an extraction plan, then run:
+For uploaded images, the user can say:
+
+```text
+Please turn this game screenshot into reusable UI buttons, bars, icons, and a preview bundle.
+```
+
+The Agent visually inspects the image and writes an extraction plan. SpriteForge then handles the deterministic part:
 
 ```bash
 spriteforge validate-extraction-plan examples/extraction_plans/mock_scene.plan.json
@@ -142,7 +154,8 @@ Recommended Agent rule:
 
 ```text
 Use SpriteForge for deterministic local PNG game asset workflows.
-For text requests, create an asset recipe, validate it, then render it.
+For normal users, accept natural-language requests like "draw me a ...".
+Behind the scenes, create an asset recipe, validate it, then render it.
 For uploaded images, perform visual reasoning yourself, write an extraction plan,
 validate it, render recipe-based assets, check Agent-provided PNGs, and package the bundle.
 Do not ask SpriteForge to segment images, OCR text, remove backgrounds, or analyze pixels.
