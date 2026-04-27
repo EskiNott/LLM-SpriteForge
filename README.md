@@ -35,28 +35,77 @@ These examples were rendered from recipes in this repository.
 
 SpriteForge is not an AI image model. It does not call cloud APIs, segment screenshots, OCR text, remove backgrounds, or understand uploaded images. Those decisions belong to the Agent.
 
-## Fastest Way To Use It
+## Getting Started
 
-Install:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/EskiNott/LLM-SpriteForge.git
+cd LLM-SpriteForge
+```
+
+### 2. Install the package
+
+Use Python 3.11 or newer.
 
 ```bash
 pip install -e .[dev,mcp]
 ```
 
-Render an example:
+If your shell has trouble with extras, quote the package spec:
+
+```bash
+pip install -e ".[dev,mcp]"
+```
+
+### 3. Check that the CLI works
+
+```bash
+spriteforge --help
+```
+
+On Windows, if `spriteforge` is not on PATH, use your Python `Scripts` directory or run through the installed script path.
+
+### 4. Render the first PNG
+
+This renders the example magic anvil recipe:
 
 ```bash
 spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-Output:
+You should get:
 
 ```text
 examples/generated/assets/items/magic_anvil_hammer.png
 examples/generated/assets/items/magic_anvil_hammer.json
 ```
 
-In the real Agent workflow, the user does not write this recipe manually. The Agent creates it, runs SpriteForge, and returns the result.
+### 5. The intended Agent workflow
+
+In normal use, the user does not write YAML manually. The user says:
+
+```text
+Please draw me a 64x64 pixel-art red potion icon.
+```
+
+The Agent should:
+
+```text
+1. Create a SpriteForge recipe.
+2. Validate it with validate_recipe.
+3. Render it with render_asset.
+4. Return the PNG and manifest to the user.
+```
+
+### 6. Manual fallback
+
+If you are not using an Agent editor yet, edit or create a recipe in `examples/recipes/`, then run:
+
+```bash
+spriteforge validate examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/red_potion.yaml
+```
 
 ## Use With An Agent Editor
 
@@ -188,4 +237,3 @@ python -m ruff check src tests
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

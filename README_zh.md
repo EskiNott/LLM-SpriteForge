@@ -35,28 +35,77 @@ Agent：在幕后写 SpriteForge recipe，本地渲染，然后返回 PNG + mani
 
 SpriteForge 不是 AI 图像模型。它不调用云端 API，不自动拆分截图，不 OCR，不去背景，也不会自己理解上传图片。这些判断都由 Agent 负责。
 
-## 最快上手
+## Getting Started / 快速上手
 
-安装：
+### 1. 克隆仓库
+
+```bash
+git clone https://github.com/EskiNott/LLM-SpriteForge.git
+cd LLM-SpriteForge
+```
+
+### 2. 安装包
+
+需要 Python 3.11 或更新版本。
 
 ```bash
 pip install -e .[dev,mcp]
 ```
 
-渲染一个示例：
+如果你的 shell 对 extras 解析有问题，可以加引号：
+
+```bash
+pip install -e ".[dev,mcp]"
+```
+
+### 3. 确认 CLI 可用
+
+```bash
+spriteforge --help
+```
+
+如果 Windows 上找不到 `spriteforge`，请把 Python 的 `Scripts` 目录加入 PATH，或使用完整脚本路径。
+
+### 4. 渲染第一张 PNG
+
+下面命令会渲染示例魔法铁砧 recipe：
 
 ```bash
 spriteforge render examples/recipes/magic_anvil_hammer.yaml
 ```
 
-输出：
+你应该得到：
 
 ```text
 examples/generated/assets/items/magic_anvil_hammer.png
 examples/generated/assets/items/magic_anvil_hammer.json
 ```
 
-在真正的 Agent 工作流里，用户不需要手写这个 recipe。Agent 会自动创建 recipe、调用 SpriteForge，并把结果返回给用户。
+### 5. 真正推荐的 Agent 流程
+
+正常使用时，用户不需要手写 YAML。用户只需要说：
+
+```text
+请帮我画一个 64x64 像素风红色药水图标。
+```
+
+Agent 应该自动：
+
+```text
+1. 创建 SpriteForge recipe。
+2. 用 validate_recipe 校验。
+3. 用 render_asset 渲染。
+4. 把 PNG 和 manifest 返回给用户。
+```
+
+### 6. 手动 fallback
+
+如果你还没有接入 Agent 编辑器，可以先在 `examples/recipes/` 里编辑或新建 recipe，然后运行：
+
+```bash
+spriteforge validate examples/recipes/red_potion.yaml
+spriteforge render examples/recipes/red_potion.yaml
+```
 
 ## 接入 Agent 编辑器
 
@@ -188,4 +237,3 @@ python -m ruff check src tests
 ## 许可证
 
 MIT。见 [LICENSE](LICENSE)。
-
